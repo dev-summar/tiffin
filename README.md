@@ -78,3 +78,49 @@ Then login from UI and start adding customers.
 - Monthly meal totals
 - Clean SaaS-style responsive UI
 - Reusable components (`CustomerCard`, `MealToggle`, `SummaryCard`, `Navbar`)
+
+## 6) Deploy on Render (Backend) + Vercel (Frontend)
+
+### A) Deploy backend on Render
+
+This repo includes `render.yaml` for quick setup.
+
+1. Push project to GitHub.
+2. In Render, click **New +** -> **Blueprint**.
+3. Connect your GitHub repo and deploy.
+4. Set required env vars in Render service:
+   - `MONGO_URI`
+   - `JWT_SECRET`
+   - `CORS_ORIGIN` (set this to your Vercel frontend URL, e.g. `https://your-app.vercel.app`)
+
+After deploy, copy backend URL, for example:
+`https://tiffin-management-api.onrender.com`
+
+### B) Deploy frontend on Vercel
+
+1. In Vercel, click **Add New Project** and import same GitHub repo.
+2. Configure:
+   - **Root Directory**: `frontend`
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `dist`
+3. Add environment variable:
+   - `VITE_API_URL` = your Render backend URL
+4. Deploy.
+
+`frontend/vercel.json` is added for SPA rewrite support.
+
+### C) Final production wiring
+
+After Vercel gives you domain:
+
+1. Copy Vercel URL (example `https://your-app.vercel.app`)
+2. Update Render `CORS_ORIGIN` with this URL.
+3. Redeploy Render service.
+4. Test login and all APIs from deployed frontend.
+
+## 7) Production checklist
+
+- Use a strong `JWT_SECRET`
+- Use MongoDB Atlas in production
+- Do not commit `.env`
+- Keep `CORS_ORIGIN` restricted to your frontend domain

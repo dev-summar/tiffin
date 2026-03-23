@@ -10,7 +10,32 @@ dotenv.config();
 connectDB();
 
 const app = express();
-app.use(cors());
+const normalizeOrigin = (origin) => origin.replace(/\/$/, "");
+
+const allowedOrigins = (process.env.CORS_ORIGIN || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .map((origin) => normalizeOrigin(origin))
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow server-to-server tools and local requests without an Origin header.
+      if (!origin || !allowedOrigins.length) {
+        return callback(null, true);
+      }
+
+      const normalizedRequestOrigin = normalizeOrigin(origin);
+      const isAllowed = allowedOrigins.includes(normalizedRequestOrigin);
+      if (isAllowed) {
+        return callback(null, true);
+      }
+      return callback(new Error("Not allowed by CORS"));
+    },
+    credentials: true,
+  })
+);
 app.use(express.json());
 
 app.get("/", (_req, res) => res.json({ message: "Tiffin API running" }));
